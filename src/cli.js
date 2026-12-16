@@ -12,6 +12,7 @@ function buildProgram() {
         .showHelpAfterError();
 
     require('./commands/create')(program);
+    require('./commands/start')(program);
 
     return program;
 
