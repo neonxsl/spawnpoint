@@ -1,0 +1,16 @@
+{
+  "name": "spawnpoint",
+  "version": "1.0.0",
+  "description": "a nodejs minecraft server manager",
+  "bin": { "spawn": "bin/spawn.js"},
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "commander": "^15.1.0"
+  }
+}
