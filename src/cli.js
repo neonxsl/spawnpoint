@@ -10,6 +10,9 @@ function buildProgram() {
         .description('nodejs cli for managing minecraft servers')
         .version(version)
         .showHelpAfterError();
+
+    require('./commands/create')(program);
+
     return program;
 
 }
