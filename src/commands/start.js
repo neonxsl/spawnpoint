@@ -1,6 +1,7 @@
 const fs = require('fs');
 const { spawn } = require('child_process');
 const paths = require('../paths');
+const { running, isRunning } = require('../process')
 const log = require('../log');
 
 function start(opts) {
@@ -16,20 +17,42 @@ function start(opts) {
     const ram = opts.ram;
     if (!/^\d+$/.test(ram)) throw new Error('--ram must be a whole number of GB, e.g. --ram 4');
 
-    log.info(`Starting server with ${ram}GB of RAM. Press Ctrl+C or type "stop" to quit`);
+    const existing = running()
+    if (existing) throw new Error('Server is already running. Use: spawn stop')
+
+    const detach = Boolean(opts.detach);
+    log.info(detach ? `Starting server in the background with ${ram}GB of RAM...` : `Starting server with ${ram}GB of RAM. Press Ctrl+C or type "stop" to quit`);
 
     const child = spawn('java', [`-Xms${ram}G`, `-Xmx${ram}G`, '-jar', 'server.jar', 'nogui'], {
         cwd: paths.SRV,
-        stdio: 'inherit',
+        stdio: detach ? 'ignore' : 'inherit',
+        detached: detach,
     });
     
-    child.on('error', (e) => {
-        log.error(e.code === 'ENOENT' ? 'Java not found. Install atleast Java 21 and try again.' : e.message);
-    })
+    child.once('error', (e) => {
+        log.error(e.code === 'ENOENT' ? 'Java not found. Install Java 21 and try again.' : e.message);
+        process.exitCode = 1;
+    });
+
+    child.once('spawn', () => {
+        fs.writeFileSync(paths.PID, String(child.pid));
+        if (!detach) return;
+
+        child.unref(); 
+        log.info(`Server started (PID ${child.pid}). Check it with: spawn status`);
+
+        setTimeout(() => {
+            if (!isRunning(child.pid)) {
+                log.error('The server exited right away. Check server/logs/latest.log');
+                process.exitCode = 1;
+            }
+        }, 2000);
+    });
 
     child.on('exit', (code) => {
-        process.exitCode = code == null ? 0 : code;
-    })
+        fs.rmSync(paths.PID, { force: true });
+        if (!detach) process.exitCode = code == null ? 0 : code;
+    });
 }
 
 module.exports = (program) => {
@@ -37,5 +60,6 @@ module.exports = (program) => {
         .command('start')
         .description('Start the server in this terminal')
         .option('--ram <gb>', 'memory in GB', '2')
+        .option('-d, --detach', 'run in the background')
         .action(start);
 }

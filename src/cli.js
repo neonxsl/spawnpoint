@@ -13,6 +13,8 @@ function buildProgram() {
 
     require('./commands/create')(program);
     require('./commands/start')(program);
+    require('./commands/status')(program);
+    require('./commands/stop')(program);
 
     return program;
 

@@ -6,4 +6,5 @@ module.exports = {
     SRV,
     JAR: path.join(SRV, 'server.jar'),
     EULA: path.join(SRV, 'eula.txt'),
+    PID: path.join(SRV, 'spawn.pid'),
 };
