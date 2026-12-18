@@ -5,6 +5,7 @@ a cli for quickly installing and managing minecraft servers. using nodejs with p
 - `spawn create` to create a new server, here you can choose the software (between paper and fabric) as well as version of minecraft
 - `spawn start [options]` start the server in this terminal (use `-d` or `--detach` for headless)
 - `spawn status` shows weather the server is running (or not) and its pid
+- `spawn logs [options]` shows the servers console output
 - `spawn stop` to gracefully stop the server
 - `spawn help [command]`help for a command! 
 

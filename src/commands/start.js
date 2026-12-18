@@ -23,11 +23,27 @@ function start(opts) {
     const detach = Boolean(opts.detach);
     log.info(detach ? `Starting server in the background with ${ram}GB of RAM...` : `Starting server with ${ram}GB of RAM. Press Ctrl+C or type "stop" to quit`);
 
+    const out = fs.openSync(paths.LOG, 'a');
     const child = spawn('java', [`-Xms${ram}G`, `-Xmx${ram}G`, '-jar', 'server.jar', 'nogui'], {
         cwd: paths.SRV,
-        stdio: detach ? 'ignore' : 'inherit',
+        stdio: detach ? ['ignore', out, out] : ['inherit', 'pipe', 'pipe'],
         detached: detach,
     });
+
+    fs.closeSync(out);
+
+    if(!detach) {
+        const sink = fs.createWriteStream(paths.LOG, { flags: 'a'});
+        child.stdout.on('data', (chunk) => {
+            process.stdout.write(chunk);
+            sink.write(chunk);
+        })
+        child.stderr.on('data', (chunk) => {
+            process.stderr.write(chunk);
+            sink.write(chunk);
+        })
+        child.on('exit', () => sink.end());
+    }
     
     child.once('error', (e) => {
         log.error(e.code === 'ENOENT' ? 'Java not found. Install Java 21 and try again.' : e.message);
