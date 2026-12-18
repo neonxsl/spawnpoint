@@ -26,3 +26,4 @@ heres what tools were used:
 - vscode code completion
 - claude (for debugging and when really stuck )
 
+made with ❤️ by neonxsl

@@ -24,7 +24,7 @@ function download(url, dest) {
 
             const total = Number(res.headers['content-length']) || 0;
             let got = 0;
-            let last = 0;
+            let last = 0
             res.on('data', (chunk) => {
                 got += chunk.length;
                 const now = Date.now();
@@ -32,7 +32,7 @@ function download(url, dest) {
                     last = now;
                     process.stdout.write(`\r${(got / 1048576).toFixed(1)} / ${(total / 1048576).toFixed(1)} MB`);
                 }
-            });
+            })
             res.on('end', () => { if (total) process.stdout.write('\n'); });
 
             pipeline(res, fs.createWriteStream(dest)).then(() => resolve(), reject);
@@ -40,7 +40,7 @@ function download(url, dest) {
 
         req.setTimeout(30000, () => req.destroy(new Error(`Download stalled: ${url}`)));
         req.on('error', reject);
-    });
+    })
 }
 
 module.exports = { getJSON, download };
