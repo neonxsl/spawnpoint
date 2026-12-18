@@ -2,7 +2,7 @@ const fs = require('fs');
 const paths = require('../paths')
 const log = require('../log');
 const providers = require('../providers');
-const { description } = require('../providers/fabric');
+const { download } = require('../http');
 
 async function create() {
     const { select, confirm} = await import('@inquirer/prompts'); 
@@ -40,11 +40,9 @@ async function create() {
 
     log.info(`Downloading ${provider.label} ${version}...`);
     const { url } = await provider.download(version);
-    const res = await fetch (url);
-    if (!res.ok) throw new Error(`Download failed! ${res.status}`)
 
     fs.mkdirSync(paths.SRV, { recursive: true });
-    fs.writeFileSync(paths.JAR, Buffer.from(await res.arrayBuffer()));
+    await download(url, paths.JAR);
     if (eula) fs.writeFileSync(paths.EULA, 'eula=true\n');
 
     log.info(`Done! ${provider.label} ${version} is now in ./server :D`);
